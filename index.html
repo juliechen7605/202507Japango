@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2025 日本山岳・萬博隨身小工具</title>
+    <style>
+        :root {
+            --bg: #f7f3e9;
+            --theme: #4a5d4e;
+            --accent: #d35400;
+            --text: #333;
+            --card: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, "Noto Sans TC", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0; padding: 0;
+            overflow: hidden; /* 防止全頁滾動，交給分頁控制 */
+        }
+
+        /* App 框架 */
+        #app {
+            display: flex; flex-direction: column; height: 100vh;
+        }
+
+        header {
+            background: var(--card); padding: 15px; text-align: center;
+            border-bottom: 2px solid var(--theme); box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* 內容區塊 */
+        .content {
+            flex: 1; overflow-y: auto; padding: 15px;
+            display: none; /* 預設隱藏所有分頁 */
+        }
+        .content.active { display: block; animation: fadeIn 0.3s; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 行程卡片樣式 */
+        .day-title { font-size: 1.4rem; font-weight: bold; color: var(--theme); margin-bottom: 15px; border-left: 5px solid var(--theme); padding-left: 10px; }
+        .info-item { background: var(--card); padding: 12px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .label { font-weight: bold; color: var(--accent); margin-right: 5px; }
+
+        /* 記帳工具樣式 */
+        .budget-input { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .btn-add { background: var(--theme); color: white; border: none; padding: 10px 20px; border-radius: 5px; width: 100%; font-weight: bold; }
+        .expense-list { margin-top: 15px; width: 100%; border-collapse: collapse; }
+        .expense-list td { padding: 8px; border-bottom: 1px solid #ddd; background: #fff; }
+        .total-box { font-size: 1.2rem; font-weight: bold; text-align: right; margin-top: 15px; color: var(--accent); }
+
+        /* 底部導航 */
+        nav {
+            background: var(--card); display: flex; justify-content: space-around;
+            padding: 10px 0; border-top: 1px solid #ddd; padding-bottom: calc(10px + env(safe-area-inset-bottom));
+        }
+        nav button {
+            background: none; border: none; color: #777; font-size: 0.75rem; font-weight: bold;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        nav button.active { color: var(--theme); }
+        nav button span { font-size: 1.2rem; margin-bottom: 2px; }
+
+        .nav-btns { display: flex; justify-content: space-between; margin-top: 20px; }
+        .p-btn { background: #eee; border: none; padding: 8px 15px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <header>
+        <span id="header-title">2025 日本長野·萬博</span>
+    </header>
+
+    <div id="page-day1" class="content active">
+        <div class="day-title">Day 01 | 7/15 台北→長野</div>
+        <div class="info-item"><span class="label">✈️</span>CI 220 05:30 TSA -> 12:10 HND</div>
+        <div class="info-item"><span class="label">🚆</span>16:45 東京站 -> 18:46 長野站</div>
+        <div class="info-item"><span class="label">🍱</span>必吃：東京車站限定驛便當。</div>
+        <div class="nav-btns">
+            <button class="p-btn" style="visibility:hidden">Prev</button>
+            <button class="p-btn" onclick="showPage('day2')">Next Day ➡️</button>
+        </div>
+    </div>
+
+    <div id="page-day2" class="content">
+        <div class="day-title">Day 02 | 7/16 戶隱神域</div>
+        <div class="info-item"><span class="label">🚗</span>09:30 長野租車 (3台)</div>
+        <div class="info-item"><span class="label">🏯</span>戶隱神社中社 (來回 6km)</div>
+        <div class="info-item"><span class="label">攻略</span>導遊叮嚀：戶隱蕎麥麵必吃！</div>
+        <div class="nav-btns">
+            <button class="p-btn" onclick="showPage('day1')">⬅️ Prev</button>
+            <button class="p-btn" onclick="showPage('day10')">Go to D10 ➡️</button>
+        </div>
+    </div>
+
+    <div id="page-day10" class="content">
+        <div class="day-title">Day 10 | 7/24 乘鞍岳攻頂</div>
+        <div class="info-item"><span class="label">🧗</span>劍之峰 (3,026M) 攻頂挑戰</div>
+        <div class="info-item"><span class="label">🎟️</span>08:36 巴士 (休暇村->疊平)</div>
+        <div class="info-item"><span class="label">🛡️</span>備妥熊鈴與防風衣物。</div>
+        <div class="nav-btns">
+            <button class="p-btn" onclick="showPage('day2')">⬅️ Day 02</button>
+            <button class="p-btn" onclick="showPage('day16')">Go to Expo ➡️</button>
+        </div>
+    </div>
+
+    <div id="page-day16" class="content">
+        <div class="day-title">Day 16 | 7/30 大阪萬博</div>
+        <div class="info-item"><span class="label">🎪</span>萬博場館巡禮：大屋頂環</div>
+        <div class="info-item"><span class="label">💳</span>攻略：100% 無現金支付</div>
+        <div class="info-item"><span class="label">🛍️</span>必買：萬博吉祥物周邊。</div>
+        <div class="nav-btns">
+            <button class="p-btn" onclick="showPage('day10')">⬅️ Prev</button>
+            <button class="p-btn" style="visibility:hidden">Next</button>
+        </div>
+    </div>
+
+    <div id="page-budget" class="content">
+        <div class="day-title">💰 旅費記帳本</div>
+        <div class="info-item">
+            <input type="text" id="exp-name" class="budget-input" placeholder="項目 (如: 晚餐)">
+            <input type="number" id="exp-amount" class="budget-input" placeholder="金額 (日幣)">
+            <button class="btn-add" onclick="addExpense()">➕ 新增記錄</button>
+        </div>
+        
+        <table class="expense-list" id="expense-table">
+            <thead>
+                <tr style="font-size: 0.8rem; color: #888;"><td>項目</td><td align="right">金額</td><td></td></tr>
+            </thead>
+            <tbody id="expense-body">
+                </tbody>
+        </table>
+        <div class="total-box">總計: ¥ <span id="total-price">0</span></div>
+        <button onclick="clearBudget()" style="margin-top:20px; font-size:0.7rem; color:red; border:none; background:none;">⚠️ 刪除所有資料</button>
+    </div>
+
+    <div id="page-info" class="content">
+        <div class="day-title">🏨 住宿/緊急聯絡</div>
+        <div class="info-item"><strong>白馬東急:</strong> 7/16-18 (3晚)</div>
+        <div class="info-item"><strong>上高地阿爾卑:</strong> 7/21 (1晚)</div>
+        <div class="info-item"><strong>大阪肥後橋 APA:</strong> 7/29-31 (3晚)</div>
+        <hr>
+        <div class="info-item" style="color:red">🚑 <strong>緊急電話:</strong> 110 / 119</div>
+    </div>
+
+    <nav>
+        <button onclick="showPage('day1')" id="nav-itinerary"><span>🗓️</span>行程</button>
+        <button onclick="showPage('budget')" id="nav-budget"><span>💰</span>記帳</button>
+        <button onclick="showPage('info')" id="nav-info"><span>🏥</span>住宿/SOS</button>
+    </nav>
+</div>
+
+<script>
+    // 分頁切換功能
+    function showPage(pageId) {
+        document.querySelectorAll('.content').forEach(p => p.classList.remove('active'));
+        document.getElementById('page-' + pageId).classList.add('active');
+        
+        // 更新導航鈕樣式
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        if(pageId.includes('day')) document.getElementById('nav-itinerary').classList.add('active');
+        else document.getElementById('nav-' + pageId).classList.add('active');
+    }
+
+    // 記帳功能邏輯
+    let expenses = JSON.parse(localStorage.getItem('trip_expenses')) || [];
+
+    function renderExpenses() {
+        const body = document.getElementById('expense-body');
+        body.innerHTML = '';
+        let total = 0;
+        expenses.forEach((item, index) => {
+            total += parseInt(item.amount);
+            body.innerHTML += `
+                <tr>
+                    <td>${item.name}</td>
+                    <td align="right">¥${parseInt(item.amount).toLocaleString()}</td>
+                    <td align="right" onclick="deleteExpense(${index})" style="color:#ccc;">✕</td>
+                </tr>
+            `;
+        });
+        document.getElementById('total-price').innerText = total.toLocaleString();
+        localStorage.setItem('trip_expenses', JSON.stringify(expenses));
+    }
+
+    function addExpense() {
+        const name = document.getElementById('exp-name').value;
+        const amount = document.getElementById('exp-amount').value;
+        if(name && amount) {
+            expenses.push({name, amount});
+            document.getElementById('exp-name').value = '';
+            document.getElementById('exp-amount').value = '';
+            renderExpenses();
+        }
+    }
+
+    function deleteExpense(index) {
+        expenses.splice(index, 1);
+        renderExpenses();
+    }
+
+    function clearBudget() {
+        if(confirm('確定要清空所有記帳資料嗎？')) {
+            expenses = [];
+            renderExpenses();
+        }
+    }
+
+    // 初始化
+    renderExpenses();
+</script>
+
+</body>
+</html>
+
